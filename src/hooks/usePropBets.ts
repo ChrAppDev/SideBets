@@ -33,7 +33,14 @@ export function usePropBets() {
         return gameTag?.[1] === GAME_ID || tTag?.[1] === GAME_ID;
       });
 
-      return gameEvents.map((event) => {
+      // Filter out any test submissions
+      const realBets = gameEvents.filter((event) => {
+        const nameTag = event.tags.find(([name]) => name === 'name');
+        const userName = nameTag?.[1] || '';
+        return !userName.toLowerCase().includes('test');
+      });
+
+      return realBets.map((event) => {
         const nameTag = event.tags.find(([name]) => name === 'name');
         const answers = JSON.parse(event.content || '{}');
         
