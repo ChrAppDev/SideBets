@@ -123,7 +123,7 @@ export default function Results() {
           <Alert className="mb-6 bg-yellow-50 border-yellow-200 dark:bg-yellow-900/20 dark:border-yellow-800">
             <AlertDescription>
               <p className="font-semibold">Bets are locked!</p>
-              <p className="text-sm mt-1">Waiting for official answers to be submitted...</p>
+              <p className="text-sm mt-1">All bets are now visible below. Official answers can be submitted at the admin panel.</p>
             </AlertDescription>
           </Alert>
         )}
@@ -189,7 +189,10 @@ export default function Results() {
             </CardHeader>
             <CardContent>
               {(bets || []).length === 0 ? (
-                <p className="text-center text-muted-foreground py-8">No bets submitted yet</p>
+                <div className="text-center py-8">
+                  <p className="text-muted-foreground mb-2">No bets found</p>
+                  <p className="text-sm text-muted-foreground">Make sure participants have submitted their bets at the main page.</p>
+                </div>
               ) : (
                 <div className="overflow-x-auto">
                   <Table>

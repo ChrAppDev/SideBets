@@ -20,7 +20,7 @@ export function usePropBets() {
       const events = await nostr.query([
         {
           kinds: [PROP_BET_KINDS.BET],
-          '#game': [GAME_ID],
+          '#t': [GAME_ID],
           limit: 100,
         },
       ]);
@@ -54,7 +54,7 @@ export function useUserBet(pubkey: string | undefined) {
         {
           kinds: [PROP_BET_KINDS.BET],
           authors: [pubkey],
-          '#game': [GAME_ID],
+          '#t': [GAME_ID],
           limit: 1,
         },
       ]);

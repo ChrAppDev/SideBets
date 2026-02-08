@@ -13,7 +13,7 @@ An addressable event representing an individual's prop bet submissions for a gam
 **Required Tags:**
 - `d`: Unique identifier for the bet (uses the pubkey to ensure one bet per person)
 - `name`: Display name of the person submitting the bet
-- `game`: Game identifier (e.g., 'superbowl-2025')
+- `t`: Game identifier tag for relay indexing (e.g., 'superbowl-2025')
 
 **Content:**
 JSON object containing the bet answers, where keys are question IDs and values are the selected answers:
@@ -35,7 +35,7 @@ JSON object containing the bet answers, where keys are question IDs and values a
   "tags": [
     ["d", "abc123..."],
     ["name", "John Doe"],
-    ["game", "superbowl-2025"],
+    ["t", "superbowl-2025"],
     ["alt", "Prop bet submission for superbowl-2025 by John Doe"]
   ],
   "created_at": 1704067200,
@@ -77,7 +77,7 @@ An addressable event representing the official answers for a game. Published by 
 
 **Required Tags:**
 - `d`: Game identifier (e.g., 'superbowl-2025')
-- `game`: Game identifier (same as d-tag for consistency)
+- `t`: Game identifier tag for relay indexing (same as d-tag)
 
 **Content:**
 JSON object containing the official answers, where keys are question IDs and values are the correct answers:
@@ -98,7 +98,7 @@ JSON object containing the official answers, where keys are question IDs and val
   "content": "{\"patriots_points\":\"Under 20.5\",\"coin_toss\":\"Heads\"}",
   "tags": [
     ["d", "superbowl-2025"],
-    ["game", "superbowl-2025"],
+    ["t", "superbowl-2025"],
     ["alt", "Official answers for superbowl-2025"]
   ],
   "created_at": 1704067200,

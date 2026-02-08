@@ -24,7 +24,7 @@ export function useSubmitBet() {
         tags: [
           ['d', publicKey], // Use pubkey as unique identifier
           ['name', name],
-          ['game', GAME_ID],
+          ['t', GAME_ID], // Use single-letter tag for relay indexing
           ['alt', `Prop bet submission for ${GAME_ID} by ${name}`],
         ],
         created_at: Math.floor(Date.now() / 1000),
@@ -103,7 +103,7 @@ export function useSubmitAnswers() {
         content: JSON.stringify(answers),
         tags: [
           ['d', GAME_ID],
-          ['game', GAME_ID],
+          ['t', GAME_ID],
           ['alt', `Official answers for ${GAME_ID}`],
         ],
         created_at: Math.floor(Date.now() / 1000),
