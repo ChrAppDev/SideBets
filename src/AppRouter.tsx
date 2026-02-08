@@ -4,6 +4,7 @@ import { ScrollToTop } from "./components/ScrollToTop";
 import Index from "./pages/Index";
 import Results from "./pages/Results";
 import Admin from "./pages/Admin";
+import Debug from "./pages/Debug";
 import { NIP19Page } from "./pages/NIP19Page";
 import NotFound from "./pages/NotFound";
 
@@ -16,6 +17,7 @@ export function AppRouter() {
         <Route path="/edit" element={<Index />} />
         <Route path="/results" element={<Results />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/debug" element={<Debug />} />
         {/* NIP-19 route for npub1, note1, naddr1, nevent1, nprofile1 */}
         <Route path="/:nip19" element={<NIP19Page />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

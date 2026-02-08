@@ -17,26 +17,23 @@ export function usePropBets() {
   return useQuery({
     queryKey: ['prop-bets', GAME_ID],
     queryFn: async () => {
-      // Query for bets - try both old 'game' tag and new 't' tag for backward compatibility
+      // Query ALL kind 39553 events (relays don't index multi-letter tags like 'game')
+      // We filter by game ID in JavaScript instead
       const events = await nostr.query([
         {
           kinds: [PROP_BET_KINDS.BET],
-          '#t': [GAME_ID],
-          limit: 100,
-        },
-        {
-          kinds: [PROP_BET_KINDS.BET],
-          '#game': [GAME_ID],
           limit: 100,
         },
       ]);
 
-      // Deduplicate by pubkey (in case same bet appears in both queries)
-      const uniqueEvents = Array.from(
-        new Map(events.map(event => [event.pubkey, event])).values()
-      );
+      // Filter for our game ID - check both 'game' and 't' tags
+      const gameEvents = events.filter((event) => {
+        const gameTag = event.tags.find(([name]) => name === 'game');
+        const tTag = event.tags.find(([name]) => name === 't');
+        return gameTag?.[1] === GAME_ID || tTag?.[1] === GAME_ID;
+      });
 
-      return uniqueEvents.map((event) => {
+      return gameEvents.map((event) => {
         const nameTag = event.tags.find(([name]) => name === 'name');
         const answers = JSON.parse(event.content || '{}');
         
@@ -61,25 +58,25 @@ export function useUserBet(pubkey: string | undefined) {
     queryFn: async () => {
       if (!pubkey) return null;
 
-      // Query for user's bet - try both old 'game' tag and new 't' tag
+      // Query for user's bet - get all their kind 39553 events and filter by game
       const events = await nostr.query([
         {
           kinds: [PROP_BET_KINDS.BET],
           authors: [pubkey],
-          '#t': [GAME_ID],
-          limit: 1,
-        },
-        {
-          kinds: [PROP_BET_KINDS.BET],
-          authors: [pubkey],
-          '#game': [GAME_ID],
-          limit: 1,
+          limit: 10,
         },
       ]);
 
-      if (events.length === 0) return null;
+      // Filter for our game ID
+      const gameEvents = events.filter((event) => {
+        const gameTag = event.tags.find(([name]) => name === 'game');
+        const tTag = event.tags.find(([name]) => name === 't');
+        return gameTag?.[1] === GAME_ID || tTag?.[1] === GAME_ID;
+      });
 
-      const event = events[0];
+      if (gameEvents.length === 0) return null;
+
+      const event = gameEvents[0];
       const nameTag = event.tags.find(([name]) => name === 'name');
       const answers = JSON.parse(event.content || '{}');
 
