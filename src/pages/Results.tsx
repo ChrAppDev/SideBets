@@ -263,22 +263,33 @@ export default function Results() {
                       <TableRow key={question.id}>
                         <TableCell className="font-medium">{question.question}</TableCell>
                         <TableCell>
-                          <Badge variant="outline">{answers[question.id]}</Badge>
+                          {answers[question.id] ? (
+                            <Badge variant="outline">{answers[question.id]}</Badge>
+                          ) : (
+                            <Badge variant="secondary" className="text-muted-foreground">Pending</Badge>
+                          )}
                         </TableCell>
                         {scoredBets.map((bet) => {
                           const userAnswer = bet.answers[question.id];
-                          const isCorrect = userAnswer === answers[question.id];
+                          const officialAnswer = answers[question.id];
+                          const hasOfficialAnswer = !!officialAnswer;
+                          const isCorrect = userAnswer === officialAnswer;
+                          
+                          // Determine badge variant
+                          let variant: 'default' | 'destructive' | 'outline' | 'secondary' = 'outline';
+                          if (question.id === 'tiebreaker') {
+                            variant = 'outline';
+                          } else if (hasOfficialAnswer) {
+                            // Only show correct/incorrect if official answer exists
+                            variant = isCorrect ? 'default' : 'destructive';
+                          } else {
+                            // No official answer yet - show as secondary (neutral)
+                            variant = 'secondary';
+                          }
+                          
                           return (
                             <TableCell key={bet.pubkey} className="text-center">
-                              <Badge
-                                variant={
-                                  question.id === 'tiebreaker'
-                                    ? 'outline'
-                                    : isCorrect
-                                    ? 'default'
-                                    : 'destructive'
-                                }
-                              >
+                              <Badge variant={variant}>
                                 {userAnswer || 'N/A'}
                               </Badge>
                             </TableCell>
