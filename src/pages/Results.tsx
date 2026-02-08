@@ -180,28 +180,49 @@ export default function Results() {
         {!hasAnswers && (
           <Card className="mb-6">
             <CardHeader>
-              <CardTitle>All Submissions</CardTitle>
+              <CardTitle>All Bets</CardTitle>
               <CardDescription>
                 {isLocked
-                  ? 'Bets are locked. Waiting for official answers...'
+                  ? 'Bets are locked and visible to everyone. Waiting for official answers to calculate scores...'
                   : 'Participants can still edit their bets until betting is closed'}
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {(bets || []).length === 0 ? (
-                  <p className="text-center text-muted-foreground py-8">No bets submitted yet</p>
-                ) : (
-                  <div className="grid gap-3">
-                    {(bets || []).map((bet) => (
-                      <div key={bet.pubkey} className="p-4 border rounded-lg bg-card">
-                        <p className="font-semibold">{bet.name}</p>
-                        <p className="text-sm text-muted-foreground">Submitted their picks</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              {(bets || []).length === 0 ? (
+                <p className="text-center text-muted-foreground py-8">No bets submitted yet</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="min-w-[200px]">Question</TableHead>
+                        {(bets || []).map((bet) => (
+                          <TableHead key={bet.pubkey} className="text-center min-w-[120px]">
+                            {bet.name}
+                          </TableHead>
+                        ))}
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {PROP_BET_QUESTIONS.map((question) => (
+                        <TableRow key={question.id}>
+                          <TableCell className="font-medium">{question.question}</TableCell>
+                          {(bets || []).map((bet) => {
+                            const userAnswer = bet.answers[question.id];
+                            return (
+                              <TableCell key={bet.pubkey} className="text-center">
+                                <Badge variant="outline">
+                                  {userAnswer || 'N/A'}
+                                </Badge>
+                              </TableCell>
+                            );
+                          })}
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
             </CardContent>
           </Card>
         )}
