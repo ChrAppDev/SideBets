@@ -109,12 +109,12 @@ export default function Admin() {
       return;
     }
 
-    // Check if all questions are answered
-    const unanswered = PROP_BET_QUESTIONS.filter((q) => !answers[q.id]);
-    if (unanswered.length > 0) {
+    // Check if at least one answer is provided
+    const answeredCount = Object.keys(answers).filter(key => answers[key]).length;
+    if (answeredCount === 0) {
       toast({
-        title: 'Incomplete answers',
-        description: `Please answer all questions. Missing: ${unanswered[0].question}`,
+        title: 'No answers provided',
+        description: 'Please answer at least one question before submitting.',
         variant: 'destructive',
       });
       return;
@@ -124,9 +124,10 @@ export default function Admin() {
       { answers, secretKey },
       {
         onSuccess: () => {
+          const unanswered = PROP_BET_QUESTIONS.filter((q) => !answers[q.id]);
           toast({
             title: 'Answers submitted!',
-            description: 'Official answers have been published. Leaderboard is now live.',
+            description: `Published ${answeredCount} answer(s). ${unanswered.length > 0 ? `${unanswered.length} question(s) still pending.` : 'All questions answered!'}`,
           });
         },
       }

@@ -32,7 +32,11 @@ export default function Results() {
   const isLocked = gameConfig?.locked || false;
   const hasAnswers = !!answers;
 
-  // Calculate scores
+  // Calculate scores and total answered questions
+  const answeredQuestionsCount = answers 
+    ? PROP_BET_QUESTIONS.filter(q => q.id !== 'tiebreaker' && answers[q.id]).length 
+    : 0;
+
   const scoredBets: ScoredBet[] = (bets || []).map((bet) => {
     let score = 0;
     let tiebreakerDiff = 999999;
@@ -40,13 +44,15 @@ export default function Results() {
     if (answers) {
       PROP_BET_QUESTIONS.forEach((question) => {
         if (question.id === 'tiebreaker') {
-          // Calculate tiebreaker difference
-          const userAnswer = parseFloat(bet.answers[question.id] || '0');
-          const correctAnswer = parseFloat(answers[question.id] || '0');
-          tiebreakerDiff = Math.abs(userAnswer - correctAnswer);
+          // Calculate tiebreaker difference only if answer exists
+          if (answers[question.id]) {
+            const userAnswer = parseFloat(bet.answers[question.id] || '0');
+            const correctAnswer = parseFloat(answers[question.id] || '0');
+            tiebreakerDiff = Math.abs(userAnswer - correctAnswer);
+          }
         } else {
-          // Check if answer is correct
-          if (bet.answers[question.id] === answers[question.id]) {
+          // Check if answer is correct (only count if official answer exists)
+          if (answers[question.id] && bet.answers[question.id] === answers[question.id]) {
             score++;
           }
         }
@@ -136,7 +142,9 @@ export default function Results() {
                 Leaderboard
               </CardTitle>
               <CardDescription>
-                Rankings based on correct answers. Tiebreaker used if scores are equal.
+                {answeredQuestionsCount === PROP_BET_QUESTIONS.length - 1 
+                  ? 'Final rankings based on all answers.'
+                  : `Live standings based on ${answeredQuestionsCount} of ${PROP_BET_QUESTIONS.length - 1} answered question(s).`}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -162,7 +170,7 @@ export default function Results() {
                         <TableCell className="font-semibold">{bet.name}</TableCell>
                         <TableCell className="text-right">
                           <Badge variant={index === 0 ? 'default' : 'secondary'}>
-                            {bet.score}/{PROP_BET_QUESTIONS.length - 1}
+                            {bet.score}/{answeredQuestionsCount}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right text-muted-foreground">
